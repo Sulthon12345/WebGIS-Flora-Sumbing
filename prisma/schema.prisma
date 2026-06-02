@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(100)
+  email     String   @unique @db.VarChar(100)
+  password  String   @db.VarChar(255)
+  role      String   @default("admin") @db.VarChar(40)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  flora     Flora[]  @relation("FloraCreatedBy")
+
+  @@map("users")
+}
+
+model Flora {
+  id              Int               @id @default(autoincrement())
+  namaLokal       String            @map("nama_lokal") @db.VarChar(150)
+  namaLatin       String            @map("nama_latin") @db.VarChar(150)
+  deskripsi       String            @db.Text
+  habitat         String            @db.Text
+  latitude        Decimal           @db.Decimal(10, 8)
+  longitude       Decimal           @db.Decimal(11, 8)
+  altitude        Int?
+  statusId        Int               @map("status_id")
+  kategoriId      Int               @map("kategori_id")
+  createdBy       Int?              @map("created_by")
+  observationDate DateTime?         @map("observation_date")
+  dataSource      String?           @map("data_source") @db.VarChar(180)
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+  status          StatusKonservasi  @relation(fields: [statusId], references: [id])
+  kategori        KategoriFlora     @relation(fields: [kategoriId], references: [id])
+  creator         User?             @relation("FloraCreatedBy", fields: [createdBy], references: [id], onDelete: SetNull)
+  foto            FotoFlora[]
+
+  @@index([latitude, longitude])
+  @@index([statusId])
+  @@index([kategoriId])
+  @@index([createdBy])
+  @@map("flora")
+}
+
+model StatusKonservasi {
+  id          Int      @id @default(autoincrement())
+  namaStatus  String   @map("nama_status") @db.VarChar(100)
+  deskripsi   String?  @db.Text
+  flora       Flora[]
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("status_konservasi")
+}
+
+model KategoriFlora {
+  id            Int      @id @default(autoincrement())
+  namaKategori  String   @map("nama_kategori") @db.VarChar(100)
+  deskripsi     String?  @db.Text
+  flora         Flora[]
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("kategori_flora")
+}
+
+model FotoFlora {
+  id        Int      @id @default(autoincrement())
+  floraId   Int      @map("flora_id")
+  filePath  String   @map("file_path") @db.VarChar(255)
+  caption   String?  @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  flora     Flora    @relation(fields: [floraId], references: [id], onDelete: Cascade)
+
+  @@map("foto_flora")
+}
