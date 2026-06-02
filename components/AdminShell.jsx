@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Database, Gauge, Image, Layers3, LogOut, Plus, ShieldCheck, Sprout } from "lucide-react";
+import AdminSidebarBackToMapLink from "@/components/AdminSidebarBackToMapLink";
 
 const navItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: Gauge },
@@ -37,6 +38,12 @@ export default function AdminShell({ children }) {
         </Link>
 
         <nav className="space-y-1">
+          <AdminSidebarBackToMapLink
+            href="/peta"
+            label="Lihat Peta Utama"
+            variant="map"
+          />
+
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
